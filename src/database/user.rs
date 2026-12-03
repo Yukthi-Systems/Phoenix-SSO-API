@@ -325,6 +325,7 @@ pub async fn get_chat_info_from_user_id(db_pool: &PgPool, user_id: &str) -> Resu
         .query_opt(
             r#"
             SELECT
+                eid.identity_id,
                 eid.email,
                 eid.domain_name,
                 eid.first_name,

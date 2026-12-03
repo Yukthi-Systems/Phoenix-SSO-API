@@ -109,6 +109,7 @@ pub struct EditUserInfo {
 
 #[derive(Serialize)]
 pub struct ChatInfo {
+    pub identity_id: Uuid,
     pub email: String,
     pub domain_name: String,
     pub first_name: String,
@@ -293,6 +294,7 @@ impl UserInfo {
 impl From<Row> for ChatInfo {
     fn from(row: Row) -> Self {
         ChatInfo {
+            identity_id: row.get("identity_id"),
             email: row.get("email"),
             domain_name: row.get("domain_name"),
             first_name: row.get("first_name"),
