@@ -55,6 +55,7 @@ pub async fn validate_login_attempt(state: web::Data<AppState>, body: web::Json<
     if API_SETTINGS.internal_server_ips.contains(&login_request.ip_addr) {
         return Ok(HttpResponse::Ok().json(serde_json::json!({
             "success": true,
+            "created_new_session": false,
             "message": "Mail Service login attempt from internal server IP"
         })));
     }
@@ -71,11 +72,13 @@ pub async fn validate_login_attempt(state: web::Data<AppState>, body: web::Json<
         if session_info.as_ref().unwrap().is_active {
             return Ok(HttpResponse::Ok().json(serde_json::json!({
                 "success": true,
+                "created_new_session": false,
                 "message": "Mail Service login session is valid"
             })));
         } else {
             return Ok(HttpResponse::Forbidden().json(serde_json::json!({
                 "success": false,
+                "created_new_session": false,
                 "message": "Mail Service login session is not active"
             })));
         }
@@ -90,6 +93,7 @@ pub async fn validate_login_attempt(state: web::Data<AppState>, body: web::Json<
     if user_info.is_none() {
         return Ok(HttpResponse::Unauthorized().json(serde_json::json!({
             "success": false,
+            "created_new_session": false,
             "message": "Can be due to Password Expired or Inactive User"
         })));
     }
@@ -100,6 +104,7 @@ pub async fn validate_login_attempt(state: web::Data<AppState>, body: web::Json<
     if !user_info.is_mail_service_enabled {
         return Ok(HttpResponse::Forbidden().json(serde_json::json!({
             "success": false,
+            "created_new_session": false,
             "message": "Mail Service is not enabled for this user"
         })));
     }
@@ -164,6 +169,7 @@ pub async fn validate_login_attempt(state: web::Data<AppState>, body: web::Json<
         // Return a Forbidden response
         return Ok(HttpResponse::Forbidden().json(serde_json::json!({
             "success": false,
+            "created_new_session": false,
             "message": message
         })));
     }
@@ -208,6 +214,7 @@ pub async fn validate_login_attempt(state: web::Data<AppState>, body: web::Json<
         // Return a response indicating that 2FA is required
         return Ok(HttpResponse::Unauthorized().json(serde_json::json!({
             "success": false,
+            "created_new_session": false,
             "message": "Mail Service login session requires 2FA validation"
         })));
     }
@@ -248,6 +255,7 @@ pub async fn validate_login_attempt(state: web::Data<AppState>, body: web::Json<
     // Return a response indicating that the login attempt is valid and successful
     Ok(HttpResponse::Ok().json(serde_json::json!({
         "success": true,
+        "created_new_session": true,
         "message": "Mail Service login session is valid and successful"
     })))
 }
